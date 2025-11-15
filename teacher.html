@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard - MCQ Creator</title>
+<style>
+  body { font-family: Arial; background: #eef3f7; margin: 30px; }
+  h2 { color: #333; }
+  .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+  input, button, textarea { margin: 5px; padding: 8px; border-radius: 6px; border: 1px solid #ccc; }
+  button { background: #007bff; color: white; cursor: pointer; }
+  button:hover { background: #0056b3; }
+</style>
+</head>
+<body>
+
+<h2>🧑‍🏫 Teacher Dashboard</h2>
+<div class="card">
+  <label>How many questions?</label>
+  <input type="number" id="numQuestions" min="1" max="10" value="1" />
+  <button onclick="generateQuestions()">Create</button>
+</div>
+
+<form id="quizForm" class="card"></form>
+<button id="saveQuizBtn" style="display:none;" onclick="saveQuiz()">Save Quiz</button>
+
+<script>
+let quiz = [];
+
+function generateQuestions() {
+  const num = document.getElementById('numQuestions').value;
+  const form = document.getElementById('quizForm');
+  form.innerHTML = '';
+  for (let i = 1; i <= num; i++) {
+    form.innerHTML += `
+      <div>
+        <h4>Question ${i}</h4>
+        <textarea id="q${i}" placeholder="Enter question"></textarea><br>
+        Number of options: <input type="number" id="optCount${i}" min="2" max="6" value="4" onchange="addOptions(${i})">
+        <div id="options${i}"></div>
+      </div>
+    `;
+    addOptions(i);
+  }
+  document.getElementById('saveQuizBtn').style.display = 'inline-block';
+}
+
+function addOptions(qNum) {
+  const count = document.getElementById(`optCount${qNum}`).value;
+  const div = document.getElementById(`options${qNum}`);
+  div.innerHTML = '';
+  for (let j = 1; j <= count; j++) {
+    div.innerHTML += `
+      Option ${j}: <input type="text" id="q${qNum}opt${j}" placeholder="Enter option ${j}">
+      <input type="radio" name="correct${qNum}" value="${j}"> Correct<br>
+    `;
+  }
+}
+
+function saveQuiz() {
+  quiz = [];
+  const num = document.getElementById('numQuestions').value;
+  for (let i = 1; i <= num; i++) {
+    const qText = document.getElementById(`q${i}`).value;
+    const optCount = document.getElementById(`optCount${i}`).value;
+    const options = [];
+    for (let j = 1; j <= optCount; j++) {
+      options.push(document.getElementById(`q${i}opt${j}`).value);
+    }
+    const correct = document.querySelector(`input[name="correct${i}"]:checked`);
+    if (!correct) { alert(`Please select the correct answer for Question ${i}`); return; }
+    quiz.push({ question: qText, options, correct: parseInt(correct.value) });
+  }
+  localStorage.setItem('quizData', JSON.stringify(quiz));
+  alert('✅ Quiz saved! Students can now take it on student.html');
+}
+</script>
+
+</body>
+</html>

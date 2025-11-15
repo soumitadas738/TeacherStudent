@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Quiz</title>
+<style>
+  body { font-family: Arial; background: #f7f9fb; margin: 30px; }
+  h2 { color: #333; }
+  .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+  button { background: #28a745; color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #1e7e34; }
+  .correct { color: green; font-weight: bold; }
+  .wrong { color: red; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h2>🎓 Student Quiz</h2>
+<form id="quizForm" class="card"></form>
+<button onclick="submitQuiz()">Submit</button>
+<div id="result" class="card"></div>
+
+<script>
+let quiz = JSON.parse(localStorage.getItem('quizData')) || [];
+
+function loadQuiz() {
+  if (quiz.length === 0) {
+    document.getElementById('quizForm').innerHTML = '<p>No quiz found. Please ask your teacher to create one.</p>';
+    return;
+  }
+  const form = document.getElementById('quizForm');
+  form.innerHTML = '';
+  quiz.forEach((q, i) => {
+    form.innerHTML += `
+      <div>
+        <h4>${i + 1}. ${q.question}</h4>
+        ${q.options.map((opt, j) =>
+          `<label><input type="radio" name="q${i}" value="${j + 1}"> ${opt}</label><br>`
+        ).join('')}
+      </div>
+    `;
+  });
+}
+
+function submitQuiz() {
+  let score = 0;
+  const resultDiv = document.getElementById('result');
+  resultDiv.innerHTML = '<h3>Results:</h3>';
+  quiz.forEach((q, i) => {
+    const chosen = document.querySelector(`input[name="q${i}"]:checked`);
+    if (chosen && parseInt(chosen.value) === q.correct) {
+      score++;
+      resultDiv.innerHTML += `<p><b>Q${i + 1}:</b> ✅ Correct (${q.options[q.correct - 1]})</p>`;
+    } else {
+      resultDiv.innerHTML += `<p><b>Q${i + 1}:</b> ❌ Wrong. Right Answer: <span class="correct">${q.options[q.correct - 1]}</span></p>`;
+    }
+  });
+  resultDiv.innerHTML += `<h3>Total Marks: ${score} / ${quiz.length}</h3>`;
+}
+
+window.onload = loadQuiz;
+</script>
+
+</body>
+</html>
